@@ -1,26 +1,12 @@
-# Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-*.env
+.pytest_cache/
+.ipynb_checkpoints/
 venv/
 .venv/
-ENV/
-env/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Dash / Plotly
-*.log
-
-# Node
 node_modules/
-dist/
-
-# VS Code
+.env
+*.log
 .vscode/
-
-# macOS
 .DS_Store
+spotify_trends_dashboard/spotify_cleaned.csv

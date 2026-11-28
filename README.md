@@ -1,112 +1,120 @@
-# Enterprise Airline Attendance Big Data Pipeline
+# Spotify Trends Dashboard
 
-A reproducible Spotify trends analytics and local AI search dashboard repository with a polished project structure, governance artifacts, and testing support.
+A team project: a notebook that cleans a Spotify tracks dataset and a Dash dashboard that explores it by genre, year, popularity and audio features.
 
-## Overview
+![Dashboard with filters, summary cards and the first row of comparison charts](docs/images/dashboard.png)
 
-This project combines a data cleaning and trend analysis pipeline for Spotify metadata with an interactive Dash dashboard and a local AI-capable search front end. The repository is organized so a stranger can understand, run, and evaluate the project quickly.
+This repository is a fork of [Ahmedbakr78/data-visualization-SpotifyTrends](https://github.com/Ahmedbakr78/data-visualization-SpotifyTrends). It is not kept in sync with the upstream branch.
 
-## One-line summary
+## What it does
 
-Spotify trends analytics, year extraction, and AI search tooling packaged with professional repo documentation and GitHub workflow artifacts.
-
-## Problem solved
-
-Spotify metadata and popularity data are often noisy, inconsistent, and difficult to analyze at scale. This project provides a reproducible pipeline to clean that data, derive release years, and expose interactive visual analytics for trends, genres, and popularity.
+The notebook reads the raw `dataset.csv` (114,000 rows), cleans it, adds a `Year` and a `Popularity_Category` column, and saves 113,382 rows. The dashboard loads that cleaned file and redraws its charts when the filters change.
 
 ## Features
 
-- Cleaned Spotify dataset preparation and year extraction pipeline
-- Interactive Dash dashboard for visual analytics across popularity, genre, and year
-- Local AI-ready React/Vite search interface in `5A_Search`
-- GitHub-ready repo structure with README, LICENSE, CONTRIBUTING, SECURITY, and CHANGELOG
-- Basic unit tests for core data filtering and summary functions
-- Environment configuration via `.env.example`
+- Filters for genre, year range, popularity scope and track or artist search
+- Summary cards: track count, average popularity, top genre, top artist and year span
+- 14 charts: column, bar, clustered and stacked, scatter, bubble, histogram, box, violin, line, area and heatmap
+- A top tracks table
+- CSV download of the filtered rows
+- 3 helper tests for filtering and the summary values
 
-## Tech stack
+## How it works
 
-- Python 3.11+
-- Dash, Plotly, Pandas, NumPy
-- JupyterLab for notebook-driven ETL
-- React, Vite, Tailwind CSS, WebLLM for the search UI
-- pytest for automated testing
-
-## Live demo link
-
-No public live demo is available for this repository.
-
-## Installation
-
-```bash
-git clone https://github.com/ali-ezz/enterprise-airline-attendance-big-data-pipeline.git
-cd enterprise-airline-attendance-big-data-pipeline
-python3.11 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+```mermaid
+flowchart LR
+    A[dataset.csv] --> B[five_a_data_prep.ipynb]
+    C[Cached MusicBrainz years] --> B
+    B --> D[spotify_cleaned.csv]
+    D --> E[Dash app: app.py]
 ```
 
-## Usage
+The app has two callbacks: one updates the cards, charts and table, and one builds the CSV download.
 
-### Run the Dash dashboard
+## Setup and run
+
+The pinned versions were installed and tested with Python 3.14.
 
 ```bash
+git clone --depth 1 https://github.com/ali-ezz/spotify-trends-dashboard.git
+cd spotify-trends-dashboard
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 python spotify_trends_dashboard/app.py
 ```
 
-### Run the search front-end
+Open http://127.0.0.1:8050. `HOST` and `PORT` environment variables (or `--host` and `--port`) change the address. The app starts in Dash debug mode, so use it locally only.
+
+Run the tests:
 
 ```bash
-cd 5A_Search
-npm install
-npm run dev
+python -m pytest
 ```
 
-### Run the notebook pipeline
+The cleaned CSV is already committed, so the notebook is only needed to rebuild it:
 
-Open `spotify_trends_dashboard/five_a_data_prep.ipynb` in JupyterLab and execute the notebook sequentially to produce the cleaned output dataset.
+```bash
+cd spotify_trends_dashboard
+jupyter lab five_a_data_prep.ipynb
+```
+
+The notebook can look up missing release years in the Spotify Web API (needs `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`) and in MusicBrainz (limit set by `MB_MAX_LOOKUPS`). See [.env.example](.env.example) for the names; set them in your shell. The saved notebook outputs show paths from the author's machine.
+
+## Results
+
+From the committed files:
+
+| Item | Value |
+| --- | --- |
+| Raw rows (saved notebook output) | 114,000 |
+| Cleaned rows | 113,382 |
+| Unique track IDs | 89,585 |
+| Genres | 114 |
+| `Year` range | 1987 to 2026 (29 distinct values) |
+| Rows with `Year` = 2015 | 97,454 (about 86%) |
+
+**Read the year charts with care.** The cached metadata file holds only 345 track years. Other missing years are filled by the notebook from artist, genre and overall medians, so most `Year` values are estimates, not real release dates.
+
+## What was checked
+
+- Checked: dependency install, the 3 tests, and starting the dashboard, which loaded all 113,382 rows and drew the charts (the screenshot above).
+- Not verified: the notebook was not re-run, the Spotify and MusicBrainz lookups were not exercised, and the filters and CSV download were not tested in the browser.
+
+## Limitations
+
+- Year-based filters and the line and area charts are dominated by imputed years.
+- There is no live deployment.
+- Git history still holds a committed virtual environment, `node_modules` and a browser extension copy, so a full clone is much larger than the current files. `--depth 1` avoids this.
+- An earlier version of this repository also held a React search interface (`5A_Search`) unrelated to the Spotify data. It was removed; a version of that app is in [student-management-platform](https://github.com/ali-ezz/student-management-platform).
 
 ## Project structure
 
-- `5A_Search/` — React/Vite local AI search front-end
-- `spotify_trends_dashboard/` — Dash analytics app and ETL notebook
-- `assets/` — repository asset placeholder
-- `tests/` — unit tests
-- `requirements.txt` — Python dependencies
-- `.env.example` — sample environment variable configuration
-- `.github/` — issue and PR templates
-- `LICENSE` — project license
-- `README.md` — project documentation
-
-## Environment variables
-
-Create a `.env` file or export the following values before running the notebook pipeline:
-
 ```text
-SPOTIFY_CLIENT_ID=
-SPOTIFY_CLIENT_SECRET=
-MB_MAX_LOOKUPS=120
+dataset.csv                      raw data
+requirements.txt
+spotify_trends_dashboard/
+  app.py                         Dash dashboard
+  five_a_data_prep.ipynb         data cleaning notebook
+  dataset_5a/
+    spotify_cleaned.csv          data used by the app
+    spotify_track_metadata_years.csv
+tests/test_app_helpers.py
+docs/images/
 ```
 
-## Results and metrics
+## Team and data
 
-- Cleaned Spotify dataset: `spotify_trends_dashboard/dataset_5a/spotify_cleaned.csv`
-- Final cleaned dataset contains over 100,000 rows after filtering and deduplication
-- Popularity categories: Low, Medium, High
-- Year range: 1900 to 2035
+Team project. Members, as listed in the upstream [Members.md](https://github.com/Ahmedbakr78/data-visualization-SpotifyTrends/blob/main/Members.md):
 
-## Roadmap
+- Ahmed Abobakr Hanafi ([Ahmedbakr78](https://github.com/Ahmedbakr78))
+- Ali Ez Alyan ([ali-ezz](https://github.com/ali-ezz))
+- Ahmed Sabry Hamza
+- Ahmed AbdulNasser Sayed
+- Ahmed Mohamed Mohamed
 
-- Add data versioning and schema validation
-- Add deployment documentation for the Dash app
-- Add end-to-end notebook execution tests
-- Add a dedicated `notebooks/` folder for exploratory analysis and data lineage
-
-## Credits
-
-- Core data pipeline and dashboard implementation in `spotify_trends_dashboard`
-- Search UI implementation in `5A_Search`
-- Project structure and governance artifacts added for repo professionalism
+Data: Maharshi Pandya, [Spotify Tracks Dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset) on Kaggle, as cited in the upstream [CITATIONS.md](https://github.com/Ahmedbakr78/data-visualization-SpotifyTrends/blob/main/CITATIONS.md). Release years come partly from [MusicBrainz](https://musicbrainz.org/). The upstream citations note that AI assistance was used for code review, dashboard refinement and documentation.
 
 ## License
 
-This project is licensed under the MIT License. See `LICENSE` for details.
+[GNU AGPL-3.0](LICENSE), the license of the upstream project.

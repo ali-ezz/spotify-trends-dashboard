@@ -732,25 +732,6 @@ app.layout = html.Div(
         html.Div(
             style={"display": "flex", "justifyContent": "flex-end", "gap": "12px", "marginBottom": "16px"},
             children=[
-                html.A(
-                    html.Button(
-                        "Search in 5A_Search",
-                        id="search-5a-btn",
-                        style={
-                            "background": "linear-gradient(135deg, #F97316 0%, #FB923C 100%)",
-                            "color": "#fff",
-                            "border": "none",
-                            "fontWeight": "800",
-                            "padding": "10px 14px",
-                            "borderRadius": "10px",
-                            "cursor": "pointer",
-                        },
-                    ),
-                    id="search-5a-link",
-                    href="http://127.0.0.1:5173",
-                    target="_blank",
-                    style={"textDecoration": "none"},
-                ),
                 html.Button(
                     "Download Filtered CSV",
                     id="download-btn",
@@ -909,21 +890,6 @@ def update_dashboard(genre: str, year_range: list[int], scope: str, search_text:
         chart_14_heatmap(view),
         _top_tracks(view),
     )
-
-
-@app.callback(
-    Output("search-5a-link", "href"),
-    Input("genre-dropdown", "value"),
-    prevent_initial_call=False,
-)
-def update_search_link(genre: str):
-    # Generate 5A_Search link with artist from selected genre.
-    base_url = "http://127.0.0.1:5173"
-    if genre and genre != "All":
-        top_artist = DATA[DATA["track_genre"] == genre]["artists"].value_counts().index[0] if not DATA[DATA["track_genre"] == genre].empty else ""
-        if top_artist:
-            return f"{base_url}?search={top_artist}"
-    return base_url
 
 
 @app.callback(
