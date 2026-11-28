@@ -117,4 +117,4 @@ Data: Maharshi Pandya, [Spotify Tracks Dataset](https://www.kaggle.com/datasets/
 
 ## License
 
-[GNU AGPL-3.0](LICENSE), the license of the upstream project.
+[MIT](LICENSE).
